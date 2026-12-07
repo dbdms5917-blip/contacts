@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>연락처 수정 - 데이터베이스 UI</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Malgun Gothic", sans-serif; }
+    body { background: linear-gradient(115deg, #0038d6 0%, #1a1570 55%, #260a52 100%); min-height: 100vh; color: #1f2937; display: flex; flex-direction: column; }
+    .hero-banner { padding: 32px 40px 24px 40px; color: #fff; }
+    .hero-sub { font-size: 14px; font-weight: 500; color: #a5b4fc; margin-bottom: 6px; }
+    .hero-title { font-size: 30px; font-weight: 700; }
+    .app-shell { flex: 1; background: #fff; margin: 0 20px 20px 20px; border-radius: 16px; box-shadow: 0 20px 40px rgba(0,0,0,0.25); display: flex; flex-direction: column; overflow: hidden; }
+    .top-bar { height: 60px; border-bottom: 1px solid #e5e7eb; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; }
+    .breadcrumb { display: flex; align-items: center; gap: 10px; font-size: 14px; color: #374151; font-weight: 500; }
+    .org-badge { width: 24px; height: 24px; background: #2563eb; color: #fff; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+    .slash { color: #d1d5db; }
+    .btn-ghost { color: #4b5563; text-decoration: none; font-size: 13px; font-weight: 600; padding: 7px 14px; border: 1px solid #e5e7eb; border-radius: 8px; }
+    .btn-ghost:hover { background: #f9fafb; }
+    .workspace { display: flex; flex: 1; }
+    .icon-rail { width: 82px; border-right: 1px solid #e5e7eb; padding: 14px 8px; display: flex; flex-direction: column; align-items: center; gap: 10px; background: #fafafa; }
+    .rail-item { width: 100%; padding: 10px 4px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; gap: 5px; text-decoration: none; color: #4b5563; font-size: 11px; font-weight: 500; }
+    .rail-item:hover { background: #f3f4f6; }
+    .rail-item.active { background: #eff6ff; color: #2563eb; font-weight: 600; }
+    .form-area { flex: 1; padding: 36px 40px; max-width: 580px; }
+    .form-title { font-size: 20px; font-weight: 700; margin-bottom: 6px; color: #111827; }
+    .form-desc { font-size: 13px; color: #6b7280; margin-bottom: 24px; }
+    .field { margin-bottom: 18px; }
+    .field label { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 7px; }
+    .type-badge { background: #f3f4f6; color: #6b7280; font-size: 11px; padding: 2px 6px; border-radius: 4px; font-weight: 500; }
+    .field input { width: 100%; padding: 11px 13px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; }
+    .field input:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+    .btn-group { display: flex; gap: 10px; margin-top: 8px; }
+    .btn-submit { background: #2563eb; color: #fff; border: none; padding: 11px 22px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .btn-submit:hover { background: #1d4ed8; }
+    .btn-cancel { background: #f3f4f6; color: #374151; text-decoration: none; border: 1px solid #e5e7eb; padding: 11px 18px; border-radius: 8px; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; }
+    .btn-cancel:hover { background: #e5e7eb; }
+  </style>
+</head>
+<body>
+  <header class="hero-banner">
+    <div class="hero-sub">스마트 연락처 관리 시스템</div>
+    <h1 class="hero-title">연락처 데이터베이스</h1>
+  </header>
+
+  <div class="app-shell">
+    <div class="top-bar">
+      <div class="breadcrumb">
+        <span class="org-badge">연</span>
+        <span>내 연락처</span>
+        <span class="slash">/</span>
+        <span style="color:#2563eb; font-weight:600;">연락처 수정</span>
+      </div>
+      <a href="/contacts" class="btn-ghost">← 목록으로 돌아가기</a>
+    </div>
+
+    <div class="workspace">
+      <nav class="icon-rail">
+        <a href="/contacts" class="rail-item active"><span>데이터 목록</span></a>
+        <a href="/contacts/add" class="rail-item"><span>연락처 추가</span></a>
+      </nav>
+
+      <main class="form-area">
+        <h2 class="form-title">연락처 정보 수정</h2>
+        <p class="form-desc">선택한 연락처의 세부 정보를 수정하고 저장합니다.</p>
+
+        <form action="/contacts/<%= contact._id %>?_method=PUT" method="POST">
+          <div class="field">
+            <label for="name">이름 <span class="type-badge">필수</span></label>
+            <input type="text" id="name" name="name" value="<%= contact.name %>" required>
+          </div>
+          <div class="field">
+            <label for="email">이메일 <span class="type-badge">선택</span></label>
+            <input type="email" id="email" name="email" value="<%= contact.email %>">
+          </div>
+          <div class="field">
+            <label for="phone">전화번호 <span class="type-badge">선택</span></label>
+            <input type="text" id="phone" name="phone" value="<%= contact.phone %>">
+          </div>
+          <div class="btn-group">
+            <button type="submit" class="btn-submit">수정 내용 저장</button>
+            <a href="/contacts" class="btn-cancel">취소</a>
+          </div>
+        </form>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,544 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Contacts - Database UI</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Malgun Gothic", sans-serif;
+    }
+    body {
+      background: linear-gradient(115deg, #0038d6 0%, #1a1570 55%, #260a52 100%);
+      min-height: 100vh;
+      color: #1f2937;
+      display: flex;
+      flex-direction: column;
+    }
+    .hero-banner {
+      padding: 36px 40px 28px 40px;
+      color: #fff;
+    }
+    .hero-sub {
+      font-size: 14px;
+      font-weight: 500;
+      color: #a5b4fc;
+      margin-bottom: 6px;
+      letter-spacing: 0.3px;
+    }
+    .hero-title {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+    .app-shell {
+      flex: 1;
+      background: #ffffff;
+      margin: 0 20px 20px 20px;
+      border-radius: 16px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .top-bar {
+      min-height: 58px;
+      border-bottom: 1px solid #e5e7eb;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff;
+      gap: 12px;
+    }
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      color: #374151;
+      font-weight: 500;
+    }
+    .brand-logo {
+      width: 30px;
+      height: 30px;
+      color: #1d4ed8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .org-badge {
+      width: 24px;
+      height: 24px;
+      background: #2563eb;
+      color: #fff;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .slash {
+      color: #d1d5db;
+      font-weight: 300;
+    }
+    .btn-primary {
+      background: #2563eb;
+      color: #fff;
+      text-decoration: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s;
+      white-space: nowrap;
+    }
+    .btn-primary:hover { background: #1d4ed8; }
+
+    .workspace {
+      display: flex;
+      flex: 1;
+      min-height: 520px;
+    }
+    .icon-rail {
+      width: 76px;
+      flex-shrink: 0;
+      border-right: 1px solid #e5e7eb;
+      padding: 14px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      background: #fafafa;
+    }
+    .rail-item {
+      width: 100%;
+      padding: 10px 4px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      text-decoration: none;
+      color: #4b5563;
+      font-size: 11px;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+    .rail-item:hover {
+      background: #f3f4f6;
+      color: #111827;
+    }
+    .rail-item.active {
+      background: #eff6ff;
+      color: #2563eb;
+      font-weight: 600;
+    }
+    .schema-sidebar {
+      width: 220px;
+      flex-shrink: 0;
+      border-right: 1px solid #e5e7eb;
+      padding: 16px 14px;
+      background: #fff;
+    }
+    .schema-select {
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 13px;
+      color: #6b7280;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      background: #fff;
+    }
+    .schema-select strong {
+      color: #111827;
+      font-weight: 600;
+    }
+    .table-menu {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .table-menu li a,
+    .table-menu li span {
+      display: block;
+      padding: 9px 12px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 14px;
+      color: #374151;
+    }
+    .table-menu li a:hover { background: #f3f4f6; }
+    .table-menu li.active a {
+      background: #eff6ff;
+      color: #2563eb;
+      font-weight: 600;
+    }
+    .table-menu li.disabled span {
+      color: #c0c4cc;
+      cursor: not-allowed;
+    }
+
+    .grid-area {
+      flex: 1;
+      min-width: 0;
+      overflow-x: auto;
+      background: #fff;
+    }
+    .grid-toolbar {
+      min-height: 54px;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .row-count {
+      color: #6b7280;
+      font-size: 13px;
+    }
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-bulk-delete {
+      padding: 7px 12px;
+      border: 1px solid #fecaca;
+      border-radius: 7px;
+      background: #fef2f2;
+      color: #dc2626;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-bulk-delete:hover { background: #fee2e2; }
+    .btn-bulk-delete:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 14px;
+    }
+    th, td {
+      border-bottom: 1px solid #e5e7eb;
+      border-right: 1px solid #f3f4f6;
+      padding: 13px 16px;
+      white-space: nowrap;
+    }
+    th {
+      background: #fcfcfd;
+      font-weight: 600;
+      color: #111827;
+      font-size: 13px;
+    }
+    tbody tr:hover { background: #f8fafc; }
+    .col-check {
+      width: 46px;
+      text-align: center;
+    }
+    .col-check input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: #2563eb;
+      cursor: pointer;
+    }
+    .type-badge {
+      display: inline-block;
+      background: #f3f4f6;
+      color: #6b7280;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-left: 6px;
+    }
+    .key-icon {
+      color: #6b7280;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+    .id-cell {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #4b5563;
+      font-size: 13px;
+    }
+    .action-group {
+      display: flex;
+      gap: 6px;
+    }
+    .btn-sm {
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+    .btn-edit {
+      background: #f3f4f6;
+      color: #374151;
+      border-color: #e5e7eb;
+    }
+    .btn-edit:hover { background: #e5e7eb; }
+    .btn-del {
+      background: #fef2f2;
+      color: #dc2626;
+      border-color: #fecaca;
+    }
+    .btn-del:hover { background: #fee2e2; }
+    .empty-row {
+      text-align: center;
+      padding: 60px 20px;
+      color: #9ca3af;
+    }
+
+    @media (max-width: 768px) {
+      .icon-rail, .schema-sidebar { display: none; }
+      .hero-banner { padding: 24px 20px; }
+      .app-shell { margin: 0 10px 10px 10px; }
+      .breadcrumb { gap: 7px; font-size: 12px; }
+      .top-bar { padding: 10px 12px; }
+      th, td { padding: 11px 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="hero-banner">
+    <div class="hero-sub">Contact Management</div>
+    <h1 class="hero-title">Database UI</h1>
+  </header>
+
+  <div class="app-shell">
+    <div class="top-bar">
+      <div class="breadcrumb">
+        <div class="brand-logo">
+          <svg width="24" height="24" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+          </svg>
+        </div>
+        <span class="slash">/</span>
+        <span class="org-badge">C</span>
+        <span>My Contacts</span>
+        <span class="slash">/</span>
+        <span style="color:#111827; font-weight:600;">CRM</span>
+      </div>
+
+      <a href="/contacts/add" class="btn-primary">
+        <span>+ 새 연락처 추가</span>
+      </a>
+    </div>
+
+    <div class="workspace">
+      <nav class="icon-rail">
+        <a href="/contacts" class="rail-item">
+          <svg width="18" height="18" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          </svg>
+          <span>Overview</span>
+        </a>
+        <a href="/contacts" class="rail-item active">
+          <svg width="18" height="18" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="2">
+            <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+            <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+          </svg>
+          <span>Database</span>
+        </a>
+        <a href="/contacts/add" class="rail-item">
+          <svg width="18" height="18" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="16"></line>
+            <line x1="8" y1="12" x2="16" y2="12"></line>
+          </svg>
+          <span>New Row</span>
+        </a>
+      </nav>
+
+      <aside class="schema-sidebar">
+        <div class="schema-select">
+          <span>schema.<strong>public</strong></span>
+          <span style="font-size:11px;">▲▼</span>
+        </div>
+        <ul class="table-menu">
+          <li class="disabled"><span>addresses</span></li>
+          <li class="active"><a href="/contacts">contacts</a></li>
+          <li class="disabled"><span>groups</span></li>
+        </ul>
+      </aside>
+
+      <main class="grid-area">
+        <div class="grid-toolbar">
+          <span class="row-count">
+            전체 연락처: <strong><%= contacts.length %></strong>개
+            <span id="selectedCount"></span>
+          </span>
+          <div class="toolbar-actions">
+            <button type="button" id="bulkDeleteBtn"
+                    class="btn-bulk-delete" disabled>
+              선택 항목 삭제
+            </button>
+          </div>
+        </div>
+
+        <form id="bulkDeleteForm" action="/contacts/bulk-delete?_method=DELETE"
+              method="POST">
+          <table>
+            <thead>
+              <tr>
+                <th class="col-check">
+                  <input type="checkbox" id="selectAll"
+                         aria-label="전체 선택"
+                         <%= contacts.length === 0 ? 'disabled' : '' %>>
+                </th>
+                <th>
+                  <span class="key-icon">🔑</span>id
+                  <span class="type-badge">ObjectId</span>
+                </th>
+                <th>name <span class="type-badge">varchar</span></th>
+                <th>email <span class="type-badge">varchar</span></th>
+                <th>phone <span class="type-badge">text</span></th>
+                <th>actions <span class="type-badge">crud</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% if (contacts.length === 0) { %>
+                <tr>
+                  <td colspan="6" class="empty-row">
+                    등록된 연락처가 없습니다.<br><br>
+                    상단의 '새 연락처 추가' 버튼으로 연락처를 등록해 보세요.
+                  </td>
+                </tr>
+              <% } else { %>
+                <% contacts.forEach(contact => { %>
+                  <tr>
+                    <td class="col-check">
+                      <input type="checkbox" class="row-check"
+                             value="<%= contact._id %>"
+                             aria-label="<%= contact.name %> 선택">
+                    </td>
+                    <td class="id-cell"><%= contact._id %></td>
+                    <td><%= contact.name %></td>
+                    <td><%= contact.email || '-' %></td>
+                    <td><%= contact.phone || '-' %></td>
+                    <td>
+                      <div class="action-group">
+                        <a href="/contacts/<%= contact._id %>"
+                           class="btn-sm btn-edit">수정</a>
+
+                        <form action="/contacts/<%= contact._id %>?_method=DELETE"
+                              method="POST"
+                              onsubmit="return confirm('이 연락처를 삭제하시겠습니까?');">
+                          <button type="submit" class="btn-sm btn-del">
+                            삭제
+                          </button>
+                        </form>
+                      </div>
+                    </td>
+                  </tr>
+                <% }) %>
+              <% } %>
+            </tbody>
+          </table>
+        </form>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const selectAll = document.getElementById('selectAll');
+    const rowChecks = document.querySelectorAll('.row-check');
+    const bulkDeleteBtn = document.getElementById('bulkDeleteBtn');
+    const bulkDeleteForm = document.getElementById('bulkDeleteForm');
+    const selectedCount = document.getElementById('selectedCount');
+
+    // 선택된 연락처 개수 및 버튼 상태 갱신
+    function updateSelection() {
+      const checkedBoxes = document.querySelectorAll('.row-check:checked');
+      const checkedCount = checkedBoxes.length;
+
+      bulkDeleteBtn.disabled = checkedCount === 0;
+      selectedCount.textContent =
+        checkedCount > 0 ? ` / ${checkedCount}개 선택됨` : '';
+
+      if (selectAll) {
+        selectAll.checked =
+          rowChecks.length > 0 && checkedCount === rowChecks.length;
+        selectAll.indeterminate =
+          checkedCount > 0 && checkedCount < rowChecks.length;
+      }
+    }
+
+    // 전체 선택 및 해제
+    if (selectAll) {
+      selectAll.addEventListener('change', function () {
+        rowChecks.forEach(checkbox => {
+          checkbox.checked = selectAll.checked;
+        });
+        updateSelection();
+      });
+    }
+
+    // 개별 체크박스 변경
+    rowChecks.forEach(checkbox => {
+      checkbox.addEventListener('change', updateSelection);
+    });
+
+    // 선택 항목 일괄 삭제
+    bulkDeleteBtn.addEventListener('click', function () {
+      const checkedBoxes = document.querySelectorAll('.row-check:checked');
+
+      if (checkedBoxes.length === 0) {
+        alert('삭제할 연락처를 선택해 주세요.');
+        return;
+      }
+
+      if (!confirm(`선택한 ${checkedBoxes.length}개의 연락처를 삭제하시겠습니까?`)) {
+        return;
+      }
+
+      // 이전에 생성된 hidden input 제거
+      bulkDeleteForm.querySelectorAll('.selected-id-input')
+        .forEach(input => input.remove());
+
+      // 선택한 연락처 ID를 hidden input으로 폼에 추가
+      checkedBoxes.forEach(checkbox => {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'selectedIds[]';
+        input.value = checkbox.value;
+        input.className = 'selected-id-input';
+        bulkDeleteForm.appendChild(input);
+      });
+
+      bulkDeleteForm.submit();
+    });
+
+    updateSelection();
+  </script>
+</body>
+</html>
